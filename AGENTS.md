@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Business details (WhatsApp number, Facebook URL, hours, location, slogan) live only in `src/lib/site.ts`; build WhatsApp links with `whatsappLink()`. Why: one place to update contact data.
+- Scroll animations use `src/components/Reveal.tsx` (`.reveal` in `src/styles.css`). Why: consistent motion that respects reduced-motion.
+- UI copy is Colombian Spanish; colors come from tokens in `src/styles.css` (`primary` = brand blue, `gold`/`accent` = brand gold). Why: brand consistency.
