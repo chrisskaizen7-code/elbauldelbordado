@@ -6,10 +6,12 @@ type RevealProps = {
   children: ReactNode;
   className?: string;
   delay?: number;
+  /** "mask" unveils photographs like a curtain instead of fading them in. */
+  variant?: "rise" | "mask";
 };
 
 /** Fades its content in softly the first time it scrolls into view. */
-export function Reveal({ children, className, delay = 0 }: RevealProps) {
+export function Reveal({ children, className, delay = 0, variant = "rise" }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export function Reveal({ children, className, delay = 0 }: RevealProps) {
   return (
     <div
       ref={ref}
-      className={cn("reveal", className)}
+      className={cn("reveal", variant === "mask" && "reveal-mask", className)}
       style={{ "--reveal-delay": `${delay}ms` } as CSSProperties}
     >
       {children}

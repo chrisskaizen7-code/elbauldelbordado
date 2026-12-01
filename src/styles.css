@@ -34,6 +34,7 @@
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
+  --color-gold-ink: var(--gold-ink);
   --shadow-soft: var(--shadow-soft);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -96,6 +97,8 @@
   --accent-foreground: oklch(0.2 0.045 255);
   --gold: oklch(0.6521 0.1322 81.57);
   --gold-soft: oklch(0.82 0.09 88);
+  /* Darker tint of the brand gold for small text on linen (WCAG AA, 4.5:1+) */
+  --gold-ink: oklch(0.47 0.095 80);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.89 0.022 85);
@@ -174,7 +177,61 @@
   h2,
   h3 {
     font-family: var(--font-display);
+    text-wrap: balance;
   }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+/* Fluid editorial scale: type and spacing grow with the screen, no breakpoint jumps */
+@utility text-display {
+  font-size: clamp(2.9rem, 1.35rem + 7vw, 7.75rem);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+
+@utility text-headline {
+  font-size: clamp(2.2rem, 1.45rem + 3.3vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+
+@utility text-lede {
+  font-size: clamp(1.05rem, 0.98rem + 0.4vw, 1.3rem);
+  line-height: 1.65;
+}
+
+@utility section-y {
+  padding-block: clamp(4.5rem, 2.75rem + 7.5vw, 9.5rem);
+}
+
+@utility gutter {
+  padding-inline: clamp(1.25rem, 0.4rem + 3.6vw, 4rem);
+}
+
+/* Navy veil over the hero film so linen-coloured text always passes AA:
+   a multiply tint keeps the cloth texture, a gradient deepens it behind the text */
+@utility hero-tint {
+  background: var(--primary);
+  opacity: 0.72;
+  mix-blend-mode: multiply;
+}
+
+@utility hero-scrim {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--primary) 60%, transparent) 0%,
+    color-mix(in oklab, var(--primary) 8%, transparent) 22%,
+    color-mix(in oklab, var(--primary) 56%, transparent) 52%,
+    color-mix(in oklab, var(--primary) 90%, transparent) 100%
+  );
 }
 
 /* Dashed "stitch" outline that echoes embroidery thread */
@@ -196,6 +253,53 @@
 .reveal.is-visible {
   opacity: 1;
   transform: none;
+}
+
+/* Curtain reveal for photographs: the picture inside is unveiled from the top.
+   The clip sits on the child so the wrapper keeps its box (no layout shift). */
+.reveal.reveal-mask {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal.reveal-mask > * {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.reveal-mask.is-visible > * {
+  clip-path: inset(0);
+}
+
+/* Hero film drifts away as the page scrolls (only where supported and motion is welcome) */
+@keyframes hero-drift {
+  to {
+    opacity: 0;
+    transform: translateY(-7vh);
+  }
+}
+
+@keyframes hero-zoom {
+  to {
+    transform: scale(1.12);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-drift {
+      animation: hero-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    .hero-zoom {
+      animation: hero-zoom linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
 }
 
 @keyframes rise-in {
@@ -220,10 +324,18 @@
   }
 
   .reveal,
+  .reveal.reveal-mask > *,
   .rise-in {
     opacity: 1;
     transform: none;
+    clip-path: none;
     transition: none;
     animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
   }
 }

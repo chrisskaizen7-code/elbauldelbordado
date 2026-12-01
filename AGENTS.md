@@ -33,3 +33,7 @@ use the editor.
 - Business details (WhatsApp number, Facebook URL, hours, location, slogan) live only in `src/lib/site.ts`; build WhatsApp links with `whatsappLink()`. Why: one place to update contact data.
 - Scroll animations use `src/components/Reveal.tsx` (`.reveal` in `src/styles.css`). Why: consistent motion that respects reduced-motion.
 - UI copy is Colombian Spanish; colors come from tokens in `src/styles.css` (`primary` = brand blue, `gold`/`accent` = brand gold). Why: brand consistency.
+- Small text on light backgrounds uses `text-gold-ink`; `gold` is for lines, borders and button fills, `gold-soft` for text on `primary`. Why: brand gold alone fails WCAG AA as text on linen.
+- Fluid sizing comes from the `text-display`, `text-headline`, `text-lede`, `section-y` and `gutter` utilities in `src/styles.css`. Why: one adaptive scale instead of per-breakpoint sizes.
+- The hero film lives in `src/components/HeroVideo.tsx`: poster equals the film's first frame, it never autoplays under reduced motion or Save-Data, and it keeps its pause button. Photos use `<Reveal variant="mask">`, and every image reserves its space (`width`/`height` or grid rows). Why: no layout shift and accessible motion.
+- Large media (video) is stored as a `.asset.json` pointer in `src/assets`, not as a binary in the repo. Why: keeps the repository light.

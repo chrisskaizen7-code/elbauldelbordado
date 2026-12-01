@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type * as React from "react";
-import { Clock, MapPin, Quote } from "lucide-react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 
 import { FacebookIcon, WhatsAppIcon } from "@/components/BrandIcons";
+import { HeroVideo } from "@/components/HeroVideo";
 import { Reveal } from "@/components/Reveal";
 import { site, whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -13,10 +14,15 @@ import galeria3 from "@/assets/galeria-3.jpg";
 import galeria4 from "@/assets/galeria-4.jpg";
 import galeria5 from "@/assets/galeria-5.jpg";
 import galeria6 from "@/assets/galeria-6.jpg";
-import heroImg from "@/assets/hero.jpg";
+import heroPoster from "@/assets/hero-poster.jpg";
+import prendasImg from "@/assets/prendas-editorial.jpg";
+import heroFilm from "@/assets/bordado-estampado-loop.mp4.asset.json";
 import bautizoImg from "@/assets/producto-bautizo.jpg";
 import conjuntoImg from "@/assets/producto-conjunto-dama.jpg";
 import guayaberaImg from "@/assets/producto-guayabera.jpg";
+import tallerBordadoImg from "@/assets/taller-bordado.jpg";
+import tallerEstampadoImg from "@/assets/taller-estampado.jpg";
+
 
 const TITLE = "El Baúl Del Bordado — Bordados de Cartago en Popayán";
 const DESCRIPTION =
@@ -38,6 +44,7 @@ export const Route = createFileRoute("/")({
 
 const navLinks = [
   { href: "#nosotros", label: "Quiénes somos" },
+  { href: "#oficio", label: "El oficio" },
   { href: "#productos", label: "Productos" },
   { href: "#galeria", label: "Galería" },
   { href: "#testimonios", label: "Testimonios" },
@@ -81,12 +88,12 @@ const products = [
 ];
 
 const gallery = [
-  { src: galeria1, alt: "Detalle de bordado y calado sobre lino blanco" },
-  { src: galeria2, alt: "Manos bordando lino en un tambor de madera" },
-  { src: galeria3, alt: "Guayaberas bordadas dobladas en una repisa" },
-  { src: galeria4, alt: "Gorrito y zapaticos de bautizo bordados" },
-  { src: galeria5, alt: "Cuello de blusa con flores bordadas a mano" },
-  { src: galeria6, alt: "Hilos, tijeras y tambor de bordar dentro de un baúl" },
+  { src: galeria1, alt: "Detalle de bordado y calado sobre lino blanco", span: "col-span-2 row-span-2" },
+  { src: galeria2, alt: "Manos bordando lino en un tambor de madera", span: "" },
+  { src: galeria3, alt: "Guayaberas bordadas dobladas en una repisa", span: "row-span-2" },
+  { src: galeria4, alt: "Gorrito y zapaticos de bautizo bordados", span: "" },
+  { src: galeria5, alt: "Cuello de blusa con flores bordadas a mano", span: "col-span-2" },
+  { src: galeria6, alt: "Hilos, tijeras y tambor de bordar dentro de un baúl", span: "col-span-2" },
 ];
 
 const testimonials = [
@@ -117,33 +124,87 @@ const values = [
 ];
 
 const whatsappButton =
-  "inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-gold px-8 py-4 text-base font-semibold text-accent-foreground shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-auto sm:text-lg";
+  "inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-gold px-8 py-4 text-base font-semibold text-accent-foreground shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105 sm:w-auto sm:text-lg";
 
-function Eyebrow({ children, className }: { children: string; className?: string }) {
+const outlineButton =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary px-6 text-sm font-semibold text-primary transition-colors duration-300 hover:bg-primary hover:text-primary-foreground";
+
+const workshop = [
+  {
+    image: tallerBordadoImg,
+    alt: "Manos bordando un faldón de lino blanco en un tambor de madera",
+    title: "Bordado a mano",
+    text: "Puntada por puntada, sobre lino y con tambor de madera.",
+    className: "",
+  },
+  {
+    image: tallerEstampadoImg,
+    alt: "Manos estampando lino con un sello de madera tallada y tinta azul",
+    title: "Estampado sobre lino",
+    text: "Sellos tallados en madera y tinta azul, uno a la vez.",
+    className: "md:mt-24",
+  },
+];
+
+function Eyebrow({
+  children,
+  index,
+  className,
+}: {
+  children: string;
+  index?: string;
+  className?: string;
+}) {
   return (
     <p
       className={cn(
-        "flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-gold",
+        "flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-gold-ink",
         className,
       )}
     >
-      <span aria-hidden="true" className="h-px w-8 bg-gold" />
+      {index ? <span className="font-display text-base italic tracking-normal">{index}</span> : null}
+      <span aria-hidden="true" className="h-px w-10 bg-current opacity-60" />
       {children}
     </p>
   );
 }
 
+function useScrolled(offset = 24) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > offset);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [offset]);
+  return scrolled;
+}
+
+const delay = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties;
+
 function Index() {
   const year = new Date().getFullYear();
+  const scrolled = useScrolled();
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-md">
-        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-3 lg:flex lg:justify-between">
-          <a
-            href="#inicio"
-            className="min-w-0 truncate font-display text-2xl font-semibold text-primary"
-          >
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-gold focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-accent-foreground"
+      >
+        Saltar al contenido
+      </a>
+
+      <header
+        className={cn(
+          "fixed inset-x-0 top-0 z-40 border-b transition-colors duration-500",
+          scrolled
+            ? "border-border/70 bg-background/92 text-primary backdrop-blur-md"
+            : "border-transparent bg-transparent text-primary-foreground",
+        )}
+      >
+        <div className="gutter mx-auto grid max-w-[90rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-3 lg:flex lg:justify-between">
+          <a href="#inicio" className="min-w-0 truncate font-display text-2xl font-semibold">
             {site.name}
           </a>
           <nav aria-label="Secciones" className="hidden items-center gap-7 lg:flex">
@@ -151,7 +212,7 @@ function Index() {
               <a
                 key={link.href}
                 href={link.href}
-                className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
+                className="text-sm font-medium underline decoration-transparent decoration-1 underline-offset-8 transition-colors duration-300 hover:decoration-current"
               >
                 {link.label}
               </a>
@@ -162,7 +223,7 @@ function Index() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="WhatsApp"
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-gold px-4 text-sm font-semibold text-primary transition-colors hover:bg-gold hover:text-accent-foreground"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-current px-4 text-sm font-semibold transition-colors duration-300 hover:border-gold hover:bg-gold hover:text-accent-foreground"
           >
             <WhatsAppIcon className="size-4" />
             <span>WhatsApp</span>
@@ -170,27 +231,33 @@ function Index() {
         </div>
       </header>
 
-      <main>
-        {/* 1. Hero */}
-        <section id="inicio" className="relative">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-28 lg:pt-20">
-            <div>
-              <Eyebrow className="rise-in">Popayán · Bordados de Cartago</Eyebrow>
-              <h1
-                className="rise-in mt-6 text-5xl font-semibold leading-[1.02] text-primary sm:text-6xl lg:text-7xl"
-                style={{ "--reveal-delay": "120ms" } as React.CSSProperties}
-              >
-                Bordados de Cartago que visten <em className="text-gold">historia.</em>
-              </h1>
-              <p
-                className="rise-in mt-6 max-w-xl text-lg leading-relaxed text-foreground/85"
-                style={{ "--reveal-delay": "240ms" } as React.CSSProperties}
-              >
+      <main id="contenido">
+        {/* 1. Hero: full-screen film */}
+        <section
+          id="inicio"
+          className="relative isolate flex min-h-dvh flex-col justify-end overflow-hidden bg-primary text-primary-foreground"
+        >
+          <HeroVideo src={heroFilm.url} poster={heroPoster} />
+          <div aria-hidden="true" className="hero-tint absolute inset-0 -z-10" />
+          <div aria-hidden="true" className="hero-scrim absolute inset-0 -z-10" />
+
+          <div className="hero-drift gutter mx-auto w-full max-w-[90rem] pb-24 pt-28 sm:pb-20">
+            <p
+              className="rise-in flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em] text-gold-soft"
+            >
+              <span aria-hidden="true" className="h-px w-10 bg-gold-soft" />
+              Popayán · Bordados de Cartago
+            </p>
+            <h1 className="rise-in text-display mt-6 max-w-[14ch] font-semibold" style={delay(120)}>
+              Bordados de Cartago que visten <em className="text-gold-soft">historia.</em>
+            </h1>
+            <div className="mt-8 grid gap-8 border-t border-primary-foreground/30 pt-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+              <p className="rise-in text-lede max-w-xl text-primary-foreground" style={delay(240)}>
                 {site.promise}
               </p>
               <div
-                className="rise-in mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center"
-                style={{ "--reveal-delay": "360ms" } as React.CSSProperties}
+                className="rise-in flex flex-col items-stretch gap-4 sm:flex-row sm:items-center"
+                style={delay(360)}
               >
                 <a
                   href={whatsappLink("Hola, quisiera conocer los bordados de El Baúl Del Bordado.")}
@@ -203,44 +270,26 @@ function Index() {
                 </a>
                 <a
                   href="#productos"
-                  className="inline-flex min-h-14 items-center justify-center rounded-full px-6 text-base font-semibold text-primary underline decoration-gold decoration-2 underline-offset-8 transition-colors hover:text-gold"
+                  className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold text-primary-foreground underline decoration-gold-soft decoration-2 underline-offset-8 transition-colors duration-300 hover:text-gold-soft"
                 >
                   Ver productos
+                  <ArrowDown aria-hidden="true" className="size-4" />
                 </a>
               </div>
-            </div>
-
-            <div
-              className="rise-in relative mx-auto w-full max-w-md lg:max-w-none"
-              style={{ "--reveal-delay": "200ms" } as React.CSSProperties}
-            >
-              <div className="stitch overflow-hidden rounded-t-full rounded-b-md shadow-soft">
-                <img
-                  src={heroImg}
-                  alt="Baúl antiguo de madera con prendas de lino bordadas a mano"
-                  width={1600}
-                  height={900}
-                  fetchPriority="high"
-                  className="aspect-[4/5] w-full object-cover"
-                />
-              </div>
-              <p className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-primary-foreground shadow-soft">
-                Bordado real, hecho a mano
-              </p>
             </div>
           </div>
         </section>
 
         {/* 2. Quiénes somos */}
-        <section id="nosotros" className="bg-primary text-primary-foreground">
-          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:py-28">
-            <Reveal>
-              <Eyebrow className="text-gold-soft [&>span]:bg-gold-soft">Quiénes somos</Eyebrow>
-              <h2 className="mt-5 text-4xl font-semibold leading-tight sm:text-5xl">
+        <section id="nosotros" className="section-y gutter mx-auto max-w-[90rem]">
+          <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+            <Reveal className="lg:col-span-7">
+              <Eyebrow index="01">Quiénes somos</Eyebrow>
+              <h2 className="text-headline mt-6 font-semibold text-primary">
                 Un baúl lleno de tradición, abierto para tu familia.
               </h2>
             </Reveal>
-            <Reveal delay={120} className="space-y-5 text-base leading-relaxed text-primary-foreground/85 sm:text-lg">
+            <Reveal delay={120} className="text-lede space-y-5 text-foreground/90 lg:col-span-5 lg:pt-12">
               <p>
                 El Baúl Del Bordado nació del cariño por las cosas bien hechas. Viajamos hasta
                 Cartago, donde las bordadoras llevan generaciones dándole vida al lino con aguja e
@@ -252,53 +301,115 @@ function Index() {
                 vas a encontrar afán ni vitrinas frías; vas a encontrar a alguien que te escucha y
                 te ayuda a elegir.
               </p>
-              <ul className="grid gap-5 pt-4 sm:grid-cols-3">
-                {values.map((value) => (
-                  <li key={value.title} className="border-t border-gold-soft/50 pt-4">
-                    <h3 className="text-2xl font-semibold text-gold-soft">{value.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-primary-foreground/80">
-                      {value.text}
-                    </p>
-                  </li>
-                ))}
-              </ul>
             </Reveal>
+          </div>
+
+          <Reveal variant="mask" className="mt-14 overflow-hidden rounded-md lg:mt-20">
+            <img
+              src={prendasImg}
+              alt="Guayabera, faldón de bautizo y blusa bordada colgados junto a un baúl antiguo"
+              width={1536}
+              height={1024}
+              loading="lazy"
+              className="aspect-[4/3] w-full object-cover sm:aspect-[16/9] lg:aspect-[21/9]"
+            />
+          </Reveal>
+
+          <ul className="mt-10 grid gap-8 sm:grid-cols-3 lg:mt-14">
+            {values.map((value, index) => (
+              <li key={value.title}>
+                <Reveal delay={index * 120} className="border-t border-gold pt-5">
+                  <h3 className="text-3xl font-semibold text-primary">{value.title}</h3>
+                  <p className="mt-2 text-base leading-relaxed text-foreground/85">{value.text}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* El oficio */}
+        <section id="oficio" className="bg-primary text-primary-foreground">
+          <div className="section-y gutter mx-auto grid max-w-[90rem] gap-12 lg:grid-cols-12 lg:gap-16">
+            <Reveal className="lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
+              <Eyebrow index="02" className="text-gold-soft">
+                El oficio
+              </Eyebrow>
+              <h2 className="text-headline mt-6 font-semibold">Aguja, hilo y paciencia.</h2>
+              <p className="text-lede mt-6 text-primary-foreground/90">
+                Detrás de cada prenda hay horas de trabajo a mano. Por eso las escogemos con calma
+                y te las entregamos como nos gustaría recibirlas.
+              </p>
+            </Reveal>
+            <div className="grid gap-8 sm:grid-cols-2 lg:col-span-8 lg:gap-10">
+              {workshop.map((item, index) => (
+                <figure key={item.title} className={item.className}>
+                  <Reveal variant="mask" delay={index * 150} className="overflow-hidden rounded-md">
+                    <img
+                      src={item.image}
+                      alt={item.alt}
+                      width={1152}
+                      height={1440}
+                      loading="lazy"
+                      className="aspect-[4/5] w-full object-cover"
+                    />
+                  </Reveal>
+                  <figcaption className="mt-4 border-t border-gold-soft/50 pt-4">
+                    <p className="font-display text-2xl font-semibold text-gold-soft">
+                      {item.title}
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-primary-foreground/85">
+                      {item.text}
+                    </p>
+                    <p className="mt-2 text-xs uppercase tracking-[0.16em] text-primary-foreground/75">
+                      Imagen ilustrativa
+                    </p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
           </div>
         </section>
 
         {/* 3. Productos */}
-        <section id="productos" className="mx-auto max-w-6xl px-5 py-20 lg:py-28">
-          <Reveal className="max-w-2xl">
-            <Eyebrow>Productos estrella</Eyebrow>
-            <h2 className="mt-5 text-4xl font-semibold leading-tight text-primary sm:text-5xl">
+        <section id="productos" className="section-y gutter mx-auto max-w-[90rem]">
+          <Reveal className="max-w-3xl">
+            <Eyebrow index="03">Productos estrella</Eyebrow>
+            <h2 className="text-headline mt-6 font-semibold text-primary">
               Prendas para los días que se guardan en el corazón.
             </h2>
           </Reveal>
-          <div className="mt-12 grid gap-8 md:grid-cols-3">
+          <div className="mt-14 grid gap-x-8 gap-y-14 md:grid-cols-3 lg:gap-x-12">
             {products.map((product, index) => (
-              <Reveal key={product.name} delay={index * 120} className="h-full">
-                <article className="group flex h-full flex-col overflow-hidden rounded-md border border-border bg-card shadow-soft">
-                  <div className="overflow-hidden">
+              <Reveal
+                key={product.name}
+                delay={index * 120}
+                className={cn("h-full", index === 1 && "md:pt-16")}
+              >
+                <article className="group flex h-full flex-col">
+                  <div className="overflow-hidden rounded-md">
                     <img
                       src={product.image}
                       alt={product.alt}
                       width={720}
                       height={900}
                       loading="lazy"
-                      className="aspect-[4/5] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="aspect-[4/5] w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
                     />
                   </div>
-                  <div className="flex flex-1 flex-col p-6">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+                  <div className="flex flex-1 flex-col pt-6">
+                    <p className="flex items-baseline gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-gold-ink">
+                      <span className="font-display text-xl italic tracking-normal">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
                       {product.audience}
                     </p>
-                    <h3 className="mt-2 text-3xl font-semibold leading-tight text-primary">
+                    <h3 className="mt-3 text-3xl font-semibold leading-tight text-primary lg:text-4xl">
                       {product.name}
                     </h3>
-                    <p className="mt-3 flex-1 text-sm leading-relaxed text-foreground/80">
+                    <p className="mt-3 flex-1 text-base leading-relaxed text-foreground/85">
                       {product.description}
                     </p>
-                    <div className="mt-6 border-t border-dashed border-gold/60 pt-5">
+                    <div className="mt-6 border-t border-gold pt-5">
                       <p className="font-display text-3xl font-semibold lining-nums text-primary">
                         {product.price}
                       </p>
@@ -308,7 +419,7 @@ function Index() {
                       href={whatsappLink(product.message)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary px-5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                      className={cn(outlineButton, "mt-5")}
                     >
                       <WhatsAppIcon className="size-4" />
                       Preguntar por esta prenda
@@ -322,27 +433,29 @@ function Index() {
 
         {/* 4. Galería */}
         <section id="galeria" className="bg-secondary">
-          <div className="mx-auto max-w-6xl px-5 py-20 lg:py-28">
-            <Reveal className="max-w-2xl">
-              <Eyebrow>Galería</Eyebrow>
-              <h2 className="mt-5 text-4xl font-semibold leading-tight text-primary sm:text-5xl">
+          <div className="section-y gutter mx-auto max-w-[90rem]">
+            <Reveal className="max-w-3xl">
+              <Eyebrow index="04">Galería</Eyebrow>
+              <h2 className="text-headline mt-6 font-semibold text-primary">
                 El detalle se ve de cerca.
               </h2>
             </Reveal>
-            <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
+            <ul className="mt-12 grid auto-rows-[clamp(9rem,42vw,15rem)] grid-cols-2 gap-3 sm:gap-5 md:auto-rows-[clamp(11rem,19vw,19rem)] md:grid-cols-4">
               {gallery.map((photo, index) => (
-                <li key={photo.src}>
-                  <Reveal delay={(index % 3) * 100}>
-                    <div className="group overflow-hidden rounded-md">
-                      <img
-                        src={photo.src}
-                        alt={photo.alt}
-                        width={900}
-                        height={900}
-                        loading="lazy"
-                        className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                    </div>
+                <li key={photo.src} className={photo.span}>
+                  <Reveal
+                    variant="mask"
+                    delay={(index % 3) * 100}
+                    className="group h-full overflow-hidden rounded-md"
+                  >
+                    <img
+                      src={photo.src}
+                      alt={photo.alt}
+                      width={900}
+                      height={900}
+                      loading="lazy"
+                      className="size-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+                    />
                   </Reveal>
                 </li>
               ))}
@@ -351,22 +464,21 @@ function Index() {
         </section>
 
         {/* 5. Testimonios */}
-        <section id="testimonios" className="mx-auto max-w-6xl px-5 py-20 lg:py-28">
-          <Reveal className="max-w-2xl">
-            <Eyebrow>Testimonios</Eyebrow>
-            <h2 className="mt-5 text-4xl font-semibold leading-tight text-primary sm:text-5xl">
+        <section id="testimonios" className="section-y gutter mx-auto max-w-[90rem]">
+          <Reveal className="max-w-3xl">
+            <Eyebrow index="05">Testimonios</Eyebrow>
+            <h2 className="text-headline mt-6 font-semibold text-primary">
               Lo que dicen las familias.
             </h2>
           </Reveal>
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
+          <div className="mt-14 grid gap-10 md:grid-cols-3 lg:gap-14">
             {testimonials.map((item, index) => (
               <Reveal key={item.name} delay={index * 120} className="h-full">
-                <figure className="relative flex h-full flex-col rounded-md border border-border bg-card p-7">
-                  <span className="absolute right-5 top-5 rounded-full border border-gold px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-gold">
+                <figure className="flex h-full flex-col border-t border-primary pt-6">
+                  <span className="self-start rounded-full border border-gold-ink px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-gold-ink">
                     Ejemplo
                   </span>
-                  <Quote aria-hidden="true" className="size-7 text-gold" />
-                  <blockquote className="mt-4 flex-1 font-display text-2xl leading-snug text-primary">
+                  <blockquote className="mt-6 flex-1 font-display text-2xl leading-snug text-primary lg:text-3xl">
                     “{item.quote}”
                   </blockquote>
                   <figcaption className="mt-6 text-sm">
@@ -381,88 +493,100 @@ function Index() {
 
         {/* 6. Ubicación, horario y redes */}
         <section id="visitanos" className="bg-secondary">
-          <div className="mx-auto max-w-6xl px-5 py-20 lg:py-28">
-            <Reveal className="max-w-2xl">
-              <Eyebrow>Visítanos</Eyebrow>
-              <h2 className="mt-5 text-4xl font-semibold leading-tight text-primary sm:text-5xl">
-                Estamos en Popayán, cerquita de ti.
-              </h2>
-            </Reveal>
-            <div className="mt-12 grid gap-6 md:grid-cols-3">
-              <Reveal className="h-full">
-                <div className="h-full rounded-md border border-border bg-card p-7">
-                  <MapPin aria-hidden="true" className="size-7 text-gold" />
-                  <h3 className="mt-4 text-3xl font-semibold text-primary">Ubicación</h3>
-                  <p className="mt-2 font-semibold text-foreground">{site.city}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-foreground/80">
-                    {site.addressNote}
-                  </p>
-                </div>
+          <div className="section-y gutter mx-auto max-w-[90rem]">
+            <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+              <Reveal className="lg:col-span-5">
+                <Eyebrow index="06">Visítanos</Eyebrow>
+                <h2 className="text-headline mt-6 font-semibold text-primary">
+                  Estamos en Popayán, cerquita de ti.
+                </h2>
+                <p className="text-lede mt-6 text-foreground/90">
+                  ¿Tienes una fecha especial cerca? Cuéntanos y te ayudamos a escoger.
+                </p>
+                <a
+                  href={whatsappLink("Hola, tengo una fecha especial y quisiera asesoría.")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(whatsappButton, "mt-8")}
+                >
+                  <WhatsAppIcon className="size-6" />
+                  Escríbenos por WhatsApp
+                </a>
               </Reveal>
-              <Reveal delay={120} className="h-full">
-                <div className="h-full rounded-md border border-border bg-card p-7">
-                  <Clock aria-hidden="true" className="size-7 text-gold" />
-                  <h3 className="mt-4 text-3xl font-semibold text-primary">Horario</h3>
-                  <p className="mt-2 font-semibold text-foreground">{site.hours}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-foreground/80">
-                    Domingos y festivos, escríbenos y cuadramos.
-                  </p>
-                </div>
-              </Reveal>
-              <Reveal delay={240} className="h-full">
-                <div className="flex h-full flex-col rounded-md border border-border bg-card p-7">
-                  <FacebookIcon className="size-7 text-gold" />
-                  <h3 className="mt-4 text-3xl font-semibold text-primary">Redes sociales</h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-foreground/80">
-                    Mira las prendas nuevas y los pedidos que vamos entregando.
-                  </p>
-                  <a
-                    href={site.facebookUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary px-5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-                  >
-                    <FacebookIcon className="size-4" />
-                    Síguenos en Facebook
-                  </a>
-                </div>
+              <Reveal delay={120} className="lg:col-span-7">
+                <dl className="border-t border-primary">
+                  <div className="grid gap-2 border-b border-primary/25 py-7 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-8">
+                    <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink sm:pt-2">
+                      Ubicación
+                    </dt>
+                    <dd>
+                      <p className="font-display text-3xl font-semibold text-primary">{site.city}</p>
+                      <p className="mt-1 text-base leading-relaxed text-foreground/85">
+                        {site.addressNote}
+                      </p>
+                    </dd>
+                  </div>
+                  <div className="grid gap-2 border-b border-primary/25 py-7 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-8">
+                    <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink sm:pt-2">
+                      Horario
+                    </dt>
+                    <dd>
+                      <p className="font-display text-3xl font-semibold lining-nums text-primary">
+                        {site.hours}
+                      </p>
+                      <p className="mt-1 text-base leading-relaxed text-foreground/85">
+                        Domingos y festivos, escríbenos y cuadramos.
+                      </p>
+                    </dd>
+                  </div>
+                  <div className="grid gap-2 border-b border-primary/25 py-7 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-8">
+                    <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink sm:pt-2">
+                      Redes sociales
+                    </dt>
+                    <dd>
+                      <p className="text-base leading-relaxed text-foreground/85">
+                        Mira las prendas nuevas y los pedidos que vamos entregando.
+                      </p>
+                      <a
+                        href={site.facebookUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={cn(outlineButton, "mt-4")}
+                      >
+                        <FacebookIcon className="size-4" />
+                        Síguenos en Facebook
+                        <ArrowUpRight aria-hidden="true" className="size-4" />
+                      </a>
+                    </dd>
+                  </div>
+                </dl>
               </Reveal>
             </div>
-            <Reveal className="mt-12 flex flex-col items-center gap-5 text-center">
-              <p className="max-w-xl font-display text-3xl leading-snug text-primary">
-                ¿Tienes una fecha especial cerca? Cuéntanos y te ayudamos a escoger.
-              </p>
-              <a
-                href={whatsappLink("Hola, tengo una fecha especial y quisiera asesoría.")}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={whatsappButton}
-              >
-                <WhatsAppIcon className="size-6" />
-                Escríbenos por WhatsApp
-              </a>
-            </Reveal>
           </div>
         </section>
       </main>
 
       {/* 7. Footer */}
       <footer className="bg-primary text-primary-foreground">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-5 py-12 text-center">
-          <p className="font-display text-3xl font-semibold">{site.name}</p>
-          <p className="font-display text-xl italic text-gold-soft">{site.slogan}</p>
-          <a
-            href={site.facebookUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Facebook de El Baúl Del Bordado"
-            className="inline-flex size-12 items-center justify-center rounded-full border border-gold-soft/60 text-gold-soft transition-colors hover:bg-gold-soft hover:text-primary"
-          >
-            <FacebookIcon className="size-5" />
-          </a>
-          <p className="text-sm text-primary-foreground/70">
-            © {year} {site.name} · Popayán, Colombia
-          </p>
+        <div className="gutter mx-auto max-w-[90rem] pb-10 pt-16 lg:pt-24">
+          <p className="text-display font-display font-semibold">{site.name}</p>
+          <div className="mt-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 border-t border-primary-foreground/30 pt-8">
+            <div className="min-w-0">
+              <p className="font-display text-2xl italic text-gold-soft">{site.slogan}</p>
+              <p className="mt-2 text-sm text-primary-foreground/80">
+                © {year} {site.name} · Popayán, Colombia
+              </p>
+            </div>
+            <a
+              href={site.facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook de El Baúl Del Bordado"
+              className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border border-gold-soft/70 text-gold-soft transition-colors duration-300 hover:bg-gold-soft hover:text-primary"
+            >
+              <FacebookIcon className="size-5" />
+            </a>
+          </div>
         </div>
       </footer>
     </div>
